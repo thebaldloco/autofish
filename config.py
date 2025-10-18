@@ -72,7 +72,7 @@ POST_CAST_RATIO = 0.5                              # Threshold for matching targ
 
 # ====== Fishing Rod No Durability Handling Parameters ======
 ROD_NO_DURABILITY_KEY = "m"        # Key to press when fishing rod has no durability
-ROD_CHANGE_CLICK_POS = (1722, 595) # Fishing rod replacement click position
+ROD_CHANGE_CLICK_POS = (950, 600) # Fishing rod replacement click position
 ROD_CONFIRM_CLICK_POS = (750, 300) # Confirmation click position after rod replacement
 ROD_NO_DURABILITY_DELAY = 1        # Wait time between each operation (seconds)
 
@@ -83,3 +83,37 @@ AFTER_DETECT_CLICK_DELAY = 1    # Delay between detecting fishing completion and
 CONTINUE_FISHING_BUTTON_AREA = (1000, 650, 1400, 750)  # Area to search for the button
 CONTINUE_FISHING_CLICK_POS = (1200, 700)  # Position to click for continue fishing button
 CONTINUE_FISHING_MAX_WAIT = 5  # Maximum seconds to wait for the button
+
+# Shop Configuration
+SHOP_KEY = "b"  # Key to open shop
+SHOP_OPEN_DELAY = 2  # Seconds to wait for shop to open
+
+# Shop Positions (adjust based on your game UI)
+ROD_SHOP_TAB_POS = (200, 150)     # Fishing rods tab position
+BAIT_SHOP_TAB_POS = (300, 150)    # Bait tab position  
+SHOP_PURCHASE_POS = (1000, 800)   # Purchase button position
+SHOP_CONFIRM_POS = (950, 600)     # Confirm purchase position
+SHOP_CLOSE_POS = (1800, 100)      # Close shop button position
+
+# Equipment Levels (1=basic, 2=intermediate, 3=advanced)
+ROD_LEVEL = 1
+BAIT_LEVEL = 1
+
+# Continue Button Randomization
+CONTINUE_MIN_DELAY = 5
+CONTINUE_MAX_DELAY = 7
+
+# Equipment Detection
+NO_BAIT_THRESHOLD = 0.8  # Threshold for detecting no bait
+
+# Add to config.py - Shop Configuration
+SHOP_KEY = "b"
+SHOP_OPEN_DELAY = 2
+
+# Equipment Levels (1=basic, 2=intermediate, 3=advanced)
+ROD_LEVEL = 1
+BAIT_LEVEL = 1
+
+# Continue Button Randomization
+CONTINUE_MIN_DELAY = 5
+CONTINUE_MAX_DELAY = 7

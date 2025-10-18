@@ -4,11 +4,13 @@ import sys
 sys.stdout.reconfigure(encoding='utf-8')
 import time
 import keyboard
+import random
 from config import *
 from window_util import *
 from color_util import *
-from utils import save_screenshot
+from utils import save_screenshot, get_randomized_delay
 from game_logic import check_and_replace_rod
+from purchase_util import purchase_manager
 
 def detect_continue_button(full_img, width, height):
     """
@@ -52,7 +54,7 @@ def get_continue_button_position(width, height):
 
 def monitor_window(hwnd):
     isRunning = [True]
-    last_key = [None]  # Record last long-pressed "a" or "d"
+    last_key = [None]
     window = get_window_by_hwnd(hwnd)
     if not window:
         log(f"Window corresponding to handle {hwnd} not found")
@@ -79,16 +81,35 @@ def monitor_window(hwnd):
                 
             height, width = full_img.shape[:2]
             
-            # Check rod durability
+            # ====== SIMPLIFIED EQUIPMENT CHECKING ======
+            # Check rod durability first (simple 'm' + click method)
             rod_replaced = check_and_replace_rod(full_img, width, height, hwnd, window)
             if rod_replaced:
                 log("Rod replaced, continuing fishing...")
                 time.sleep(2)
                 continue
+
+            # Check bait separately (only if really needed)
+            try:
+                full_img = capture_window(hwnd)
+                if full_img is not None:
+                    need_bait = purchase_manager.needs_bait(full_img)
+                    if need_bait:
+                        log("Bait needed, opening shop...")
+                        if purchase_manager.open_shop(hwnd, window, width, height):
+                            if purchase_manager.purchase_bait(hwnd, width, height):
+                                log("Bait purchased successfully")
+                            time.sleep(2)
+                            continue
+            except Exception as e:
+                log(f"Bait check error: {e}")
+            # ====== END EQUIPMENT CHECKING ======
                 
+            # ====== Step 1: Cast hook ======
             click_mouse_window(hwnd, *get_scale_point(CLICK_POS, width, height))
             log(f"Casting hook, detecting red dot after {START_DELAY} seconds")
 
+            # Rest of your fishing logic remains the same...
             # Initial delay
             time.sleep(2.5)
             full_img = capture_window(hwnd)
@@ -201,8 +222,10 @@ def monitor_window(hwnd):
                             continue_x, continue_y = get_continue_button_position(width, height)
                             click_mouse_window(hwnd, continue_x, continue_y)
                             
-                            log(f"Waiting {AFTER_SECOND_CLICK_DELAY} seconds before next cast")
-                            time.sleep(AFTER_SECOND_CLICK_DELAY)
+                            # Use randomized delay for continue button
+                            continue_delay = get_randomized_delay(CONTINUE_MIN_DELAY, CONTINUE_MAX_DELAY)
+                            log(f"Waiting {continue_delay:.1f} seconds before next cast")
+                            time.sleep(continue_delay)
                             cycle_active = False
                             if last_key[0] == "a":
                                 keyboard.release("a")
@@ -264,8 +287,10 @@ def monitor_window(hwnd):
                             time.sleep(AFTER_DETECT_CLICK_DELAY)
                             click_mouse_window(hwnd, *(get_scale_point(SECOND_CLICK_POS,width,height)))
                         
-                        log(f"Waiting {AFTER_SECOND_CLICK_DELAY} seconds before next cast")
-                        time.sleep(AFTER_SECOND_CLICK_DELAY)
+                        # Use randomized delay for continue button
+                        continue_delay = get_randomized_delay(CONTINUE_MIN_DELAY, CONTINUE_MAX_DELAY)
+                        log(f"Waiting {continue_delay:.1f} seconds before next cast")
+                        time.sleep(continue_delay)
                         cycle_active = False
                         if last_key[0] == "a":
                             keyboard.release("a")
@@ -281,6 +306,7 @@ def monitor_window(hwnd):
                         last_key[0] = None
 
                 time.sleep(0.04)
+                
     except Exception as e:
         log("Exception occurred:", e)
         import traceback
